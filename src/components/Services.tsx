@@ -1,4 +1,4 @@
-import work15 from '../assets/gallery/work-15.jpeg'
+import DRC from '../assets/gallery/DRC.jpeg'
 
 function Services() {
   return (
@@ -26,7 +26,7 @@ function Services() {
             <div className="relative rotate-[12deg] transform-gpu">
               <div className="h-36 w-52 overflow-hidden rounded-lg border-2 border-white/20 bg-gradient-to-br from-slate-800 to-slate-900 shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
                 <img 
-                  src={work15} 
+                  src={DRC} 
                   alt="Interior painting work" 
                   className="h-full w-full object-cover opacity-80"
                 />

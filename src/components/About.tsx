@@ -1,4 +1,4 @@
-import work13 from '../assets/gallery/work-13.jpeg'
+import koshuis from '../assets/gallery/koshuis.jpeg'
 import work14 from '../assets/gallery/work-14.jpeg'
 
 function About() {
@@ -13,7 +13,7 @@ function About() {
           <div className="relative rotate-[-5deg] transform-gpu">
             <div className="h-32 w-44 overflow-hidden rounded-lg border-2 border-white/20 bg-gradient-to-br from-slate-800 to-slate-900 shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
               <img 
-                src={work13} 
+                src={koshuis} 
                 alt="Exterior painting project" 
                 className="h-full w-full object-cover opacity-80"
               />

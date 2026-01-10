@@ -16,8 +16,8 @@ function shuffleArray<T>(array: T[]): T[] {
   return shuffled
 }
 
-const GRID_SIZE = 9 // 3x3 grid
-const ROTATION_INTERVAL = 8000 // 8 seconds
+const GRID_SIZE = 4 // 4 images in a row
+const ROTATION_INTERVAL = 5000 // 5 seconds
 const FADE_DURATION = 500 // 500ms fade transition
 
 function Gallery() {
@@ -37,6 +37,9 @@ function Gallery() {
   // State for scattered image rotation
   const [scatteredImageIndex, setScatteredImageIndex] = useState(0)
   const [scatteredIsFading, setScatteredIsFading] = useState(false)
+
+  // State for modal
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   useEffect(() => {
     if (shuffledImages.length === 0) return
@@ -60,8 +63,10 @@ function Gallery() {
       
       // After fade duration, change images
       setTimeout(() => {
-        setImageIndices(prev => {
-          const next = prev.map((index) => (index + 1) % shuffledImages.length)
+        setImageIndices(() => {
+          // Shuffle the indices randomly instead of just incrementing
+          const shuffled = shuffleArray([...Array(shuffledImages.length).keys()])
+          const next = Array.from({ length: GRID_SIZE }, (_, i) => shuffled[i % shuffled.length])
           // Preload next batch
           preloadImages(next)
           return next
@@ -82,6 +87,40 @@ function Gallery() {
     return () => clearInterval(interval)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shuffledImages.length])
+
+  // Close modal on Escape key
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isModalOpen) {
+        setIsModalOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [isModalOpen])
+
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    if (isModalOpen) {
+      // Save current scroll position
+      const scrollY = window.scrollY
+      // Disable body scroll
+      document.body.style.position = 'fixed'
+      document.body.style.top = `-${scrollY}px`
+      document.body.style.width = '100%'
+      document.body.style.overflow = 'hidden'
+      
+      return () => {
+        // Restore body scroll
+        document.body.style.position = ''
+        document.body.style.top = ''
+        document.body.style.width = ''
+        document.body.style.overflow = ''
+        // Restore scroll position
+        window.scrollTo(0, scrollY)
+      }
+    }
+  }, [isModalOpen])
 
   const scatteredImage = shuffledImages[scatteredImageIndex % shuffledImages.length]
 
@@ -122,7 +161,7 @@ function Gallery() {
             </div>
           </div>
 
-          <div className="relative z-10 grid grid-cols-3 gap-4">
+          <div className="relative z-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {Array.from({ length: GRID_SIZE }).map((_, blockIndex) => {
               const currentImage = shuffledImages[imageIndices[blockIndex] % shuffledImages.length]
               return (
@@ -135,15 +174,82 @@ function Gallery() {
                     alt={`Gallery project ${blockIndex + 1}`}
                     className={`h-full w-full object-cover transition-all group-hover:scale-105 ${isFading ? 'opacity-0' : 'opacity-100'}`}
                     style={{ transitionDuration: `${FADE_DURATION}ms` }}
-                    loading={blockIndex < 3 ? "eager" : "lazy"}
+                    loading={blockIndex < 4 ? "eager" : "lazy"}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>
               )
             })}
           </div>
+
+          {/* Gallery Button */}
+          <div className="mt-8 flex justify-center">
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="cursor-pointer group relative inline-flex items-center gap-1.5 rounded-full bg-brand-primary px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_14px_45px_rgba(95,214,249,0.4)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_60px_rgba(95,214,249,0.6)] hover:brightness-110"
+            >
+              <span>Gallery</span>
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-sm"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-6xl overflow-y-auto px-6 py-12"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close Button */}
+            <button
+              onClick={() => setIsModalOpen(false)}
+              className="absolute right-6 top-6 z-10 rounded-full bg-slate-800/90 p-2 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+              aria-label="Close modal"
+            >
+              <svg
+                className="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+
+            {/* Modal Title */}
+            <h3 className="mb-8 text-center text-2xl font-semibold tracking-tight text-brand-primary sm:text-3xl">
+              Gallery
+            </h3>
+
+            {/* Gallery Grid */}
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {allImages.map((image, index) => (
+                <div
+                  key={index}
+                  className="group relative aspect-square overflow-hidden rounded-xl border border-slate-800/90 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 shadow-[0_26px_90px_rgba(15,23,42,1)] transition hover:-translate-y-1 hover:shadow-[0_34px_120px_rgba(15,23,42,1)]"
+                >
+                  <img
+                    src={image}
+                    alt={`Gallery image ${index + 1}`}
+                    className="h-full w-full object-cover transition-all group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

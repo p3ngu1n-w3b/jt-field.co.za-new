@@ -1,4 +1,5 @@
 import work16 from '../assets/gallery/work-16.jpeg'
+import { FaFacebook, FaInstagram } from 'react-icons/fa'
 
 function Contact() {
   return (
@@ -56,6 +57,31 @@ function Contact() {
             >
               jtfieldies@gmail.com
             </a>
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-300">
+              Social Media
+            </p>
+            <div className="mt-1 flex gap-4">
+              <a
+                href="https://www.facebook.com/jtfieldies"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-2xl text-brand-primary hover:text-brand-yellow transition-colors"
+                aria-label="Facebook"
+              >
+                <FaFacebook />
+              </a>
+              <a
+                href="https://www.instagram.com/jfield"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-2xl text-brand-primary hover:text-brand-yellow transition-colors"
+                aria-label="Instagram"
+              >
+                <FaInstagram />
+              </a>
+            </div>
           </div>
           <p className="mt-1 text-xs text-slate-400">
             Typical response time: within one business day.

@@ -1,5 +1,5 @@
-import work11 from '../assets/gallery/work-11.jpeg'
-import work12 from '../assets/gallery/work-12.jpeg'
+import OHS from '../assets/gallery/OHS.jpeg'
+import PC from '../assets/gallery/PC.jpeg'
 
 function Hero() {
   return (
@@ -20,7 +20,7 @@ function Hero() {
           <div className="relative rotate-[-8deg] transform-gpu">
             <div className="h-32 w-48 overflow-hidden rounded-lg border-2 border-white/20 bg-gradient-to-br from-slate-800 to-slate-900 shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
               <img 
-                src={work11} 
+                src={OHS} 
                 alt="Painting work in progress" 
                 className="h-full w-full object-cover opacity-80"
               />
@@ -33,7 +33,7 @@ function Hero() {
           <div className="relative rotate-[6deg] transform-gpu">
             <div className="h-28 w-40 overflow-hidden rounded-lg border-2 border-white/20 bg-gradient-to-br from-slate-800 to-slate-900 shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
               <img 
-                src={work12} 
+                src={PC} 
                 alt="Painting project" 
                 className="h-full w-full object-cover opacity-80"
               />
