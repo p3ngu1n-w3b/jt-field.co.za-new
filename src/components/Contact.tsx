@@ -73,7 +73,7 @@ function Contact() {
                 <FaFacebook />
               </a>
               <a
-                href="https://www.instagram.com/jfield"
+                href="https://www.instagram.com/jtfield"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-2xl text-brand-primary hover:text-brand-yellow transition-colors"
