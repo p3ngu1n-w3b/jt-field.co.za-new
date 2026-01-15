@@ -40,6 +40,8 @@ function Gallery() {
 
   // State for modal
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [modalImages, setModalImages] = useState<string[]>([])
+  const [isLoadingModalImages, setIsLoadingModalImages] = useState(false)
 
   useEffect(() => {
     if (shuffledImages.length === 0) return
@@ -97,6 +99,50 @@ function Gallery() {
     }
     window.addEventListener('keydown', handleEscape)
     return () => window.removeEventListener('keydown', handleEscape)
+  }, [isModalOpen])
+
+  // Fetch gallery images when modal opens (sorted by modification date, newest first)
+  useEffect(() => {
+    if (isModalOpen) {
+      setIsLoadingModalImages(true)
+      fetch('/gallery.php')
+        .then(res => res.json())
+        .then(data => {
+          if (data.images && Array.isArray(data.images)) {
+            // Extract image paths (already sorted by PHP by modification date, newest first)
+            const fetchedImages = data.images.map((img: { path: string; mtime: number }) => img.path)
+            
+            // Helper function to extract filename from path for comparison
+            const getFilename = (path: string) => {
+              // Handle both absolute paths (/assets/gallery/file.jpg) and relative paths
+              const parts = path.split('/')
+              return parts[parts.length - 1]
+            }
+            
+            // Get filenames from fetched images
+            const fetchedImageFilenames = new Set(fetchedImages.map((path: string) => getFilename(path)))
+            
+            // Combine: fetched images first (already sorted newest first), then static images not in fetched list
+            const combinedImages = [
+              ...fetchedImages, // All fetched images (newest first)
+              ...allImages.filter(img => !fetchedImageFilenames.has(getFilename(img))) // Static images not yet fetched
+            ]
+            
+            setModalImages(combinedImages)
+          } else {
+            // Fallback to static images if fetch fails or returns unexpected format
+            setModalImages(allImages)
+          }
+        })
+        .catch(err => {
+          console.error('Error fetching gallery images:', err)
+          // Fallback to static images on error
+          setModalImages(allImages)
+        })
+        .finally(() => {
+          setIsLoadingModalImages(false)
+        })
+    }
   }, [isModalOpen])
 
   // Prevent body scroll when modal is open
@@ -231,22 +277,45 @@ function Gallery() {
             </h3>
 
             {/* Gallery Grid */}
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {allImages.map((image, index) => (
-                <div
-                  key={index}
-                  className="group relative aspect-square overflow-hidden rounded-xl border border-slate-800/90 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 shadow-[0_26px_90px_rgba(15,23,42,1)] transition hover:-translate-y-1 hover:shadow-[0_34px_120px_rgba(15,23,42,1)]"
-                >
-                  <img
-                    src={image}
-                    alt={`Gallery image ${index + 1}`}
-                    className="h-full w-full object-cover transition-all group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                </div>
-              ))}
-            </div>
+            {isLoadingModalImages ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="text-slate-400">Loading gallery...</div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {modalImages.length > 0 ? (
+                  modalImages.map((image, index) => (
+                    <div
+                      key={`${image}-${index}`}
+                      className="group relative aspect-square overflow-hidden rounded-xl border border-slate-800/90 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 shadow-[0_26px_90px_rgba(15,23,42,1)] transition hover:-translate-y-1 hover:shadow-[0_34px_120px_rgba(15,23,42,1)]"
+                    >
+                      <img
+                        src={image}
+                        alt={`Gallery image ${index + 1}`}
+                        className="h-full w-full object-cover transition-all group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                    </div>
+                  ))
+                ) : (
+                  allImages.map((image, index) => (
+                    <div
+                      key={index}
+                      className="group relative aspect-square overflow-hidden rounded-xl border border-slate-800/90 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 shadow-[0_26px_90px_rgba(15,23,42,1)] transition hover:-translate-y-1 hover:shadow-[0_34px_120px_rgba(15,23,42,1)]"
+                    >
+                      <img
+                        src={image}
+                        alt={`Gallery image ${index + 1}`}
+                        className="h-full w-full object-cover transition-all group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -7,6 +7,7 @@ const UPLOAD_PASSWORD = import.meta.env.VITE_UPLOAD_PASSWORD || 'admin123'
 function Upload() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [password, setPassword] = useState('')
+  const [authenticatedPassword, setAuthenticatedPassword] = useState('')
   const [error, setError] = useState('')
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
   const [isUploading, setIsUploading] = useState(false)
@@ -17,6 +18,7 @@ function Upload() {
     e.preventDefault()
     if (password === UPLOAD_PASSWORD) {
       setIsAuthenticated(true)
+      setAuthenticatedPassword(password) // Store the authenticated password
       setError('')
     } else {
       setError('Incorrect password. Please try again.')
@@ -54,7 +56,8 @@ function Upload() {
     try {
       // Create FormData to send files and password
       const formData = new FormData()
-      formData.append('password', password)
+      // Use the authenticated password that was stored during login
+      formData.append('password', authenticatedPassword || UPLOAD_PASSWORD)
       
       // Append all files
       uploadedFiles.forEach((file) => {
